@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>I Gave My Portfolio an AGENTS.md. Then It Broke My Site. — Manjit Sithuraj</title>
+<meta name="description" content="How I wrote an AGENTS.md so AI coding agents stop drifting in my hand-built portfolio, and the GitHub Pages Jekyll gotcha that broke the build."/>
+<meta name="author" content="Manjit Sithuraj"/>
+<link rel="canonical" href="https://smanjit.com/blog/agents-md-static-site.html"/>
+<meta property="og:title" content="I Gave My Portfolio an AGENTS.md. Then It Broke My Site."/>
+<meta property="og:description" content="How I wrote an AGENTS.md so AI coding agents stop drifting in my hand-built portfolio, and the GitHub Pages Jekyll gotcha that broke the build."/>
+<meta property="og:type" content="article"/>
+<meta property="og:url" content="https://smanjit.com/blog/agents-md-static-site.html"/>
+<meta property="article:published_time" content="2026-11-22"/>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0D0D0D;--surface:#1A1A1A;--surface2:#222;
+  --accent:#DA7756;--blue:#4A7FA5;--text:#E8E0D8;--muted:#888880;--border:#2A2A2A;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:16px;line-height:1.6;overflow-x:hidden}
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 56px;
+  background:rgba(13,13,13,.9);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:500;color:var(--accent);text-decoration:none;letter-spacing:.5px}
+.nav-back{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;font-weight:500;text-decoration:none;transition:color .2s}
+.nav-back:hover{color:var(--text)}
+.nav-back svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.article-wrap{max-width:720px;margin:0 auto;padding:120px 24px 100px}
+.article-meta{
+  font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);
+  letter-spacing:2px;text-transform:uppercase;margin-bottom:20px;display:flex;gap:24px;align-items:center;flex-wrap:wrap;
+}
+.article-meta .dot{color:var(--border)}
+h1.article-title{
+  font-size:clamp(2rem,5vw,3rem);font-weight:800;line-height:1.1;
+  letter-spacing:-1px;margin-bottom:20px;color:var(--text);
+}
+h1.article-title .accent{color:var(--accent)}
+.article-subtitle{font-size:17px;color:var(--muted);line-height:1.7;margin-bottom:40px;max-width:620px}
+.article-divider{border:none;border-top:1px solid var(--border);margin:40px 0}
+.prose p{font-size:16px;color:rgba(232,224,216,.8);line-height:1.85;margin-bottom:22px}
+.prose p strong{color:var(--text);font-weight:600}
+.prose p em{color:var(--muted);font-style:italic}
+.prose h2{
+  font-size:1.5rem;font-weight:700;color:var(--text);
+  margin:48px 0 18px;letter-spacing:-.3px;
+}
+.prose h2::before{
+  content:attr(data-num) ' —';
+  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;
+  color:var(--accent);display:block;margin-bottom:6px;letter-spacing:1px;
+}
+.prose h3{font-size:1.1rem;font-weight:600;color:var(--text);margin:28px 0 12px}
+.pull-quote{
+  border-left:3px solid var(--accent);
+  padding:16px 24px;margin:32px 0;
+  background:rgba(218,119,86,.04);border-radius:0 8px 8px 0;
+}
+.pull-quote p{font-size:15px;color:var(--muted);margin:0;font-style:italic}
+.code-block{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:24px;margin:28px 0;overflow-x:auto;
+}
+.code-block pre{
+  font-family:'JetBrains Mono',monospace;font-size:13px;
+  color:#cdd9e5;line-height:1.7;white-space:pre;
+}
+.code-block .comment{color:#636e7b}
+.code-block .kw{color:#f47067}
+.code-block .str{color:#96d0ff}
+.code-block .attr{color:#6cb6ff}
+.code-label{
+  font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);
+  letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;
+}
+.callout{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:20px 24px;margin:28px 0;
+}
+.callout-title{
+  font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:8px;
+}
+.callout p{font-size:14px;color:var(--muted);margin:0;line-height:1.7}
+.diagram-wrap{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:32px;margin:36px 0;
+}
+.context-layers{display:flex;flex-direction:column;gap:12px}
+.context-layer{
+  display:flex;align-items:center;gap:16px;
+  padding:16px 20px;border-radius:8px;border:1px solid var(--border);
+  background:rgba(255,255,255,.02);
+}
+.layer-num{
+  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;
+  color:var(--accent);letter-spacing:1px;min-width:28px;
+}
+.layer-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:3px}
+.layer-desc{font-size:12px;color:var(--muted)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:28px 0}
+.col-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px}
+.col-card h4{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px}
+.col-card.bad h4{color:#e05c5c}
+.col-card.good h4{color:#5cb85c}
+.col-card ul{list-style:none;padding:0}
+.col-card ul li{font-size:13px;color:var(--muted);padding:4px 0;display:flex;gap:8px}
+.col-card ul li::before{content:'→';color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:11px}
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:28px 0}
+.result-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:20px;text-align:center;
+}
+.result-num{font-size:2rem;font-weight:800;color:var(--accent);font-family:'JetBrains Mono',monospace;line-height:1}
+.result-label{font-size:12px;color:var(--muted);margin-top:6px}
+.hero-img{width:100%;border-radius:12px;margin-bottom:40px;display:block}
+footer{
+  border-top:1px solid var(--border);padding:28px 56px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+footer p{font-size:12px;color:var(--muted)}
+footer a{color:var(--accent);text-decoration:none}
+.code-block .type{color:#dcbdfb}
+.code-block .num{color:#6cb6ff}
+.code-block .fn{color:#dcbdfb}
+.flow{display:flex;flex-direction:column;gap:0;align-items:flex-start}
+.flow-step{
+  display:flex;align-items:flex-start;gap:16px;padding:16px 0;
+  border-left:2px solid var(--border);margin-left:12px;
+  padding-left:24px;position:relative;
+}
+.flow-step::before{
+  content:'';width:10px;height:10px;border-radius:50%;
+  background:var(--accent);position:absolute;left:-6px;top:22px;
+}
+.flow-step:last-child{border-left-color:transparent}
+.flow-label{
+  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;
+  color:var(--accent);letter-spacing:1px;text-transform:uppercase;
+  white-space:nowrap;margin-top:2px;min-width:100px;
+}
+.flow-desc{font-size:14px;color:var(--muted);line-height:1.6}
+.tag-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:32px}
+.tag{
+  font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;
+  letter-spacing:1px;text-transform:uppercase;
+  padding:4px 12px;border-radius:20px;
+  background:rgba(218,119,86,.08);border:1px solid rgba(218,119,86,.15);color:var(--accent);
+}
+.tag.blue{background:rgba(74,127,165,.08);border-color:rgba(74,127,165,.15);color:var(--blue)}
+.toc{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:24px;margin:40px 0;
+}
+.toc-title{
+  font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:14px;
+}
+.toc a{
+  display:block;font-size:14px;color:var(--muted);text-decoration:none;
+  padding:4px 0;transition:color .2s;
+}
+.toc a:hover{color:var(--accent)}
+.toc a span{
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  color:var(--border);margin-right:10px;
+}
+.table-wrap{overflow-x:auto;margin:28px 0;border-radius:10px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead{background:var(--surface2)}
+th{
+  text-align:left;padding:12px 16px;
+  font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;
+  color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;
+  border-bottom:1px solid var(--border);
+}
+td{padding:12px 16px;border-bottom:1px solid var(--border);color:rgba(232,224,216,.8);font-size:14px;line-height:1.6}
+tr:last-child td{border-bottom:none}
+td code,th code{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent)}
+.article-footer{margin-top:80px;padding-top:40px;border-top:1px solid var(--border)}
+.author-row{display:flex;align-items:center;gap:16px;margin-bottom:24px}
+.author-avatar{
+  width:48px;height:48px;border-radius:50%;
+  background:var(--surface2);border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;color:var(--accent);
+}
+.author-name{font-weight:600;font-size:15px;color:var(--text)}
+.author-role{font-size:13px;color:var(--muted)}
+.article-links{display:flex;gap:16px;flex-wrap:wrap}
+.article-links a{
+  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;
+  color:var(--accent);text-decoration:none;letter-spacing:.5px;
+  padding:8px 18px;border:1px solid rgba(218,119,86,.3);border-radius:20px;transition:all .2s;
+}
+.article-links a:hover{background:rgba(218,119,86,.1)}
+@media(max-width:700px){
+  nav{padding:14px 20px}
+  .article-wrap{padding:90px 20px 60px}
+  .two-col,.result-grid{grid-template-columns:1fr}
+  footer{flex-direction:column;gap:10px;text-align:center;padding:20px 24px}
+}
+.prose p code,.prose li code{
+  font-family:'JetBrains Mono',monospace;font-size:13px;
+  background:var(--surface2);border:1px solid var(--border);
+  padding:2px 7px;border-radius:4px;color:var(--accent);
+}
+.prose ul,.prose ol{margin:0 0 22px 22px;color:rgba(232,224,216,.8);line-height:1.85}
+.prose li{margin-bottom:6px}
+.prose a{color:var(--accent);text-decoration:none}
+.prose a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="/">smanjit.com</a>
+  <a class="nav-back" href="/blog/">
+    <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+    All articles
+  </a>
+</nav>
+
+<div class="article-wrap">
+
+  <div class="article-meta">
+    <span>Engineering</span>
+    <span class="dot">·</span>
+    <span>AI Agents</span>
+    <span class="dot">·</span>
+    <span>November 2026</span>
+    <span class="dot">·</span>
+    <span>4 min read</span>
+  </div>
+
+  <h1 class="article-title">I Gave My Portfolio an AGENTS.md.<br/><span class="accent">Then It Broke My Site.</span></h1>
+  <p class="article-subtitle">AI coding agents kept drifting from my site's design and rules, so I wrote them a manual. The manual itself then took down my GitHub Pages build. Here's both halves of the story.</p>
+
+  <img src="images/agents-md-static-site-cover.png" alt="Cover: I Gave My Portfolio an AGENTS.md. Then It Broke My Site. An AGENTS.md snippet ending in a failed Pages build." class="hero-img"/>
+
+  <hr class="article-divider"/>
+
+  <div class="prose">
+
+    <p>My portfolio, smanjit.com, is deliberately simple: hand-written HTML, inline CSS, a little vanilla JavaScript, no framework and no build step. It's hosted on GitHub Pages from a <strong>public</strong> repository. That simplicity is great for me. It turned out to be a problem for the AI agents I use to edit it.</p>
+
+    <h2 id="drift" data-num="01">The problem: agents don't know your rules</h2>
+    <p>Every page on the site carries its own copy of the design tokens, and every blog post is a self-contained file. When I asked an AI coding agent to add a post or tweak a section, it would read whatever file was in front of it and copy that. If that file had drifted, the drift spread.</p>
+    <p>When I finally audited the repo, the inconsistencies were easy to find:</p>
+    <ul>
+      <li>One post described my agent pipeline as <strong>17 agents</strong>; the homepage and another post said <strong>20</strong>.</li>
+      <li>One post's header said <strong>6 min read</strong> while its card on the blog index said <strong>16</strong>.</li>
+      <li>Dates were written as <code>Aug 2026</code> in one place and <code>August 2026</code> elsewhere, and the meta line order differed between posts.</li>
+    </ul>
+    <p>None of this is the agent's fault. It simply had no way to know which version was the right one. And because the repo is public, there was a bigger worry: nothing told an agent what must <strong>never</strong> be committed.</p>
+
+    <h2 id="agents-md" data-num="02">The fix: one file agents read first</h2>
+    <p><code>AGENTS.md</code> is a plain Markdown file at the root of a repo that gives AI coding agents the context a new teammate would need. Mine has eight short sections:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Section</th><th>What it tells the agent</th></tr></thead>
+        <tbody>
+          <tr><td>What this is</td><td>Static HTML on GitHub Pages. No framework, no build step, no dependencies. Don't add any.</td></tr>
+          <tr><td>File map</td><td>Where everything lives, including which files are templates and never published.</td></tr>
+          <tr><td>Design system</td><td>The exact colour tokens, fonts, layout widths and UI voice. "Do not introduce new colours."</td></tr>
+          <tr><td>Homepage</td><td>The config block, section patterns and the exact markup for an experience entry.</td></tr>
+          <tr><td>Blog</td><td>A step-by-step checklist for adding a post, plus date and read-time conventions.</td></tr>
+          <tr><td>Public repo rules</td><td>No secrets, no private details, nothing confidential from employers. Stop and say so instead of committing.</td></tr>
+          <tr><td>Definition of done</td><td>What to check before finishing any change.</td></tr>
+          <tr><td>Known inconsistencies</td><td>The drift above, listed explicitly, so agents fix it rather than copy it.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Two details mattered more than I expected. First, the file says plainly that <strong>when it conflicts with an existing page, the file wins</strong>, because the existing page is probably one of the known inconsistencies. Second, a separate <code>CLAUDE.md</code> contains a single line, <code>@AGENTS.md</code>, so Claude Code picks up the same instructions as every other tool.</p>
+
+    <div class="callout">
+      <div class="callout-title">Practical tip</div>
+      <p>Put your public-repo rules in the agent file, not just in your head. An agent will happily paste an internal URL or a real metric into a public post unless something tells it not to.</p>
+    </div>
+
+    <h2 id="gotcha" data-num="03">The gotcha: GitHub Pages read my manual too</h2>
+    <p>I pushed AGENTS.md along with a routine homepage update. Minutes later, the GitHub Pages deployment failed. The HTML changes were fine. The new Markdown file was not.</p>
+    <p>GitHub Pages builds sites with <strong>Jekyll</strong>, and it processes Markdown files even when they have no front matter. Jekyll uses the <strong>Liquid</strong> template language, where <code>&#123;&#123; &#125;&#125;</code> marks a variable. My AGENTS.md talks about template placeholders, so it contains <code>&#123;&#123;PLACEHOLDER&#125;&#125;</code> in one place and a lone <code>&#123;&#123;</code> inside a grep command in another. That unclosed <code>&#123;&#123;</code> is enough for Liquid to stop the whole build.</p>
+
+    <p>There's a second, quieter problem: even if the build had succeeded, Jekyll would have tried to publish my agent instructions as a page on the live site.</p>
+
+    <h2 id="fix" data-num="04">The fix for the fix: exclude it</h2>
+    <p>The cleanest solution was a three-line <code>_config.yml</code> at the repo root:</p>
+    <div class="code-block">
+      <div class="code-label">_config.yml — keep agent docs out of the Pages build</div>
+      <pre><span class="attr">exclude</span>:
+  - AGENTS.md
+  - CLAUDE.md</pre>
+    </div>
+    <p>I considered the other common fix, an empty <code>.nojekyll</code> file, which turns Jekyll off completely. I didn't use it, because my blog template is named <code>_post-template.html</code> and relies on Jekyll's rule that files starting with an underscore are never published. With <code>.nojekyll</code>, that unfinished template would go live. Excluding two files kept everything else working exactly as before.</p>
+
+    <div class="two-col">
+      <div class="col-card bad">
+        <h4>.nojekyll</h4>
+        <ul><li>Turns off Jekyll for the whole site</li><li>Underscore files like templates get published</li></ul>
+      </div>
+      <div class="col-card good">
+        <h4>_config.yml exclude</h4>
+        <ul><li>Only skips the agent docs</li><li>Everything else builds exactly as before</li></ul>
+      </div>
+    </div>
+
+    <h2 id="takeaways" data-num="05">What I'd tell anyone adding agent docs</h2>
+    <ul>
+      <li><strong>Write down the rules agents can't infer:</strong> design tokens, conventions, and above all what must never be committed to a public repo.</li>
+      <li><strong>List your known inconsistencies.</strong> Otherwise agents copy them.</li>
+      <li><strong>Check how your host treats Markdown.</strong> On GitHub Pages, any <code>&#123;&#123;</code> in a <code>.md</code> file is template code.</li>
+      <li><strong>Exclude agent files from the build</strong> so they're neither parsed nor published.</li>
+    </ul>
+
+    <p>An AGENTS.md is documentation for a new kind of teammate. Just remember your build system reads it too.</p>
+
+  </div>
+
+  <div class="article-footer">
+    <div class="author-row">
+      <div class="author-avatar">M</div>
+      <div>
+        <div class="author-name">Manjit Sithuraj</div>
+        <div class="author-role">Full Stack Engineer · .NET · AI Systems</div>
+      </div>
+    </div>
+    <div class="article-links">
+      <a href="https://medium.com/@manjit444manjit" target="_blank" rel="noopener">Read on Medium</a>
+      <a href="https://linkedin.com/in/manjit-sithuraj" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="/blog/">← More articles</a>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>© 2026 Manjit Sithuraj — <a href="https://smanjit.com">smanjit.com</a></p>
+  <p><a href="/blog/">← Back to writing</a></p>
+</footer>
+
+</body>
+</html>
