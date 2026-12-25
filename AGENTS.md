@@ -27,6 +27,8 @@ Personal portfolio + technical blog for Manjit Sithuraj, served at **https://sma
 ├── favicon.svg                # "M" monogram, accent on dark
 ├── profile.jpg                # Hero photo (rendered grayscale, colour on hover)
 ├── Manjit_Sithuraj_Resume_Print.pdf   # Linked from the "Download Resume" button
+├── resume-src/                # PRIVATE, gitignored: resume LaTeX source + full PDF (see §10)
+├── .gitignore                 # Ignores resume-src/
 ├── CNAME                      # smanjit.com — never edit or delete
 ├── _config.yml                # Jekyll config: excludes AGENTS.md / CLAUDE.md from the Pages build
 ├── AGENTS.md / CLAUDE.md      # Agent context (this file)
@@ -240,3 +242,31 @@ Before finishing any change, verify:
   standardise on `.article-footer` from the template. Role lines are outdated in some posts.
 - `blog/index.html`: two cards are commented `POST 3`; it also lacks `og:type`.
 - Posts have no `canonical` or `article:published_time` tags yet.
+
+## 10. Resume (LaTeX → two PDFs)
+
+The resume has **one source** and **two outputs**:
+
+| File | Phone number | Tracked in git | Use |
+|---|---|---|---|
+| `resume-src/Manjit_Sithuraj_Resume.tex` | in source | **No** (gitignored) | The only file you edit |
+| `resume-src/Manjit_Sithuraj_Resume_Full.pdf` | shown | **No** (gitignored) | Job applications |
+| `Manjit_Sithuraj_Resume_Print.pdf` (repo root) | hidden | Yes | Public "Download Resume" button |
+
+### Updating the resume — always in this order
+1. Edit **only** `resume-src/Manjit_Sithuraj_Resume.tex`. Never edit a PDF directly.
+2. Build both versions from that one file (run inside `resume-src/`):
+   - Full: `pdflatex -jobname=Manjit_Sithuraj_Resume_Full Manjit_Sithuraj_Resume.tex`
+   - Public: `pdflatex -jobname=Manjit_Sithuraj_Resume_Print "\def\public{1}\input{Manjit_Sithuraj_Resume.tex}"`
+3. Check both: **one page**, and the public one has **no phone number** (`pdftotext Manjit_Sithuraj_Resume_Print.pdf - | grep -E "\+91|[0-9]{5} [0-9]{5}"` must print nothing).
+4. Copy `resume-src/Manjit_Sithuraj_Resume_Print.pdf` to the repo root (overwrite). Delete build files (`.aux`, `.log`, `.out`).
+5. If roles, dates or headline numbers changed, update the Experience section of `index.html` to match.
+6. Commit and push **only** `Manjit_Sithuraj_Resume_Print.pdf` (plus `index.html` if step 5 changed it).
+
+### Rules
+- `resume-src/` must stay in `.gitignore`. Before every commit, `git status` must not list anything under `resume-src/`.
+- The phone number lives only in the `.tex` (behind the `\public` switch) and the Full PDF. Never in the public PDF, `index.html` or any other tracked file.
+- Resume content follows §6: no employer-confidential details (client, carrier or tenant names, ticket IDs, internal system names). Keep bullets high level: action + scale + impact.
+- Keep it one page.
+- `showResume` in the homepage `CONFIG` stays `true` while the public PDF is current.
+
